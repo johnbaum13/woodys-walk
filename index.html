@@ -182,7 +182,7 @@ body.photo #hud,body.photo #acts,body.photo #joy,body.photo #keys,body.photo #to
   <button id="custb">🎨 Your walker &amp; dog</button>
   <p class="sub" id="msub">Grab the leash and take Woody for a wander. Each place hides 8 special scents — follow her nose to find them all and unlock the next walk. (And yes, bring bags.)</p>
   <div id="cards"></div>
-  <label id="fwl"><input type="checkbox" id="freew"><span><b>Free walk</b> · open every place now (scents still count toward Woody's rewards)</span></label>
+  <label id="fwl"><input type="checkbox" id="freew"><span><b>Free walk</b> · open every place now (scent progress still counts)</span></label>
 </div>
 <div id="loading">Getting the leash…</div>
 <style>
@@ -819,6 +819,11 @@ function buildCreature(def,furry,shells=SHELLS){
 // ------ Woody ------
 const BREEDS={woody:{G:0xbf8440,CR:0xe2bf88,MZ:0xcf9d62,DK:0xa36a31,fur:1},
  blacklab:{G:0x1d1915,CR:0x241f1a,MZ:0x221d18,DK:0x161210,fur:.4},chocolate:{G:0x5a3622,CR:0x6a4430,MZ:0x5e3a26,DK:0x4a2c1a,fur:.4,scale:.97},
+ yellowlab:{G:0xdcbc86,CR:0xecd6ac,MZ:0xe4c894,DK:0xc49e66,fur:.4},
+ shepherd:{G:0xb27838,CR:0xcf9a58,MZ:0x1c1712,DK:0x1c1712,fur:.55,prick:1,saddle:1,scale:1.02},
+ collie:{G:0x1a1714,CR:0xf2f0ea,MZ:0xf2f0ea,DK:0x1a1714,fur:.8,blaze:1,scale:.9},
+ bernese:{G:0x161310,CR:0xf2eee6,MZ:0xf2eee6,DK:0x161310,fur:1.1,rust:1,blaze:1,scale:1.06},
+ shiba:{G:0xc8783a,CR:0xf4ead8,MZ:0xf4ead8,DK:0xb8682e,fur:.55,prick:1,scale:.7},
  husky:{G:0x6c6e74,CR:0xf0f0f0,MZ:0xf4f4f4,DK:0x3e4046,fur:.8,prick:1,scale:.93},dalmatian:{G:0xf0eee8,CR:0xf4f2ec,MZ:0xf0eee8,DK:0xf0eee8,fur:.25,spots:1,scale:.98},
  corgi:{G:0xc8782e,CR:0xf3eee4,MZ:0xf3eee4,DK:0xb0652a,fur:.65,prick:1,short:1,scale:.64},westie:{G:0xf3f0ea,CR:0xfaf8f2,MZ:0xfaf8f2,DK:0xebe7de,fur:1.2,prick:1,scale:.52},
  beagle:{G:0xb87a3e,CR:0xf3eee4,MZ:0xf3eee4,DK:0x8a5a2e,fur:.3,saddle:1,scale:.68}};
@@ -863,7 +868,9 @@ function makeDog(look={}){
   colorFn:(c,x,y,z,ny)=>{const top=smooth(.62,.8,y)*smooth(-.45,-.2,z)*smooth(.45,.25,z);c.multiplyScalar(1-.14*top);
    const under=smooth(.47,.37,y)*(y>.25?1:0)*smooth(.13,.06,Math.abs(x));c.lerp(new THREE.Color(CR),under*.5);if(ny<-.6&&y>.3)c.lerp(new THREE.Color(CR),.35);
    if(L.spots&&z<.6&&vnoise(x*26+z*9+3,y*26-z*11)>.72)c.setHex(0x171513);
-   if(L.saddle&&y>.55&&z<.2&&z>-.45)c.lerp(new THREE.Color(0x1a1612),.85)}};
+   if(L.saddle&&y>.55&&z<.2&&z>-.45)c.lerp(new THREE.Color(0x1a1612),.85);
+   if(L.blaze&&y>.88&&z>.4&&Math.abs(x)<.03+Math.max(0,(z-.52))*.4)c.lerp(new THREE.Color(0xf2f0ea),.9);
+   if(L.rust){if(y<.34&&y>.06&&Math.abs(z)<.45)c.lerp(new THREE.Color(0xa8542a),.85);if(y>.86&&y<.95&&z>.48&&z<.58&&Math.abs(x)>.035)c.lerp(new THREE.Color(0xa8542a),.8);if(y>.96&&z>.5&&Math.abs(Math.abs(x)-.05)<.018)c.lerp(new THREE.Color(0xa8542a),.9)}}};
  for(const p of def.prims){p.fur=(p.fur||0)*L.fur;if(L.prick&&p.bone&&p.bone.startsWith('ear')){const s=p.c[0]>0?1:-1;p.c=[s*.072,1.0,.445];p.r=[.034,.062,.018];p.rot=[-.1,0,s*-.3]}}
  const C=buildCreature(def,true,look.lod?(HQ?7:4):SHELLS),b=C.b;
  const eyeM=new THREE.MeshPhysicalMaterial({color:0x1e1008,roughness:.05,clearcoat:1,clearcoatRoughness:.03});
@@ -1525,7 +1532,6 @@ function collectScent(s){s.used=true;world.remove(s.sp,s.mote);s.sp.material.dis
  toast(`🐾 Scent ${scentFound}/${scentTotal} — ${SCENT_LINES[s.i%SCENT_LINES.length]}`,2.8);if(scentFound>=scentTotal)setTimeout(mapComplete,2000)}
 function mapComplete(){const i=BIOMES.indexOf(B),nx=BIOMES[i+1];PROG.done[B.id]=true;PROG.unlocked=Math.max(PROG.unlocked,i+2);saveProg();
  $('doneT').textContent=`${B.name} complete!`;$('doneP').textContent=nx?`Woody sniffed out every scent. ${nx.name} is now unlocked.`:'Every scent in every place — Woody is officially the goodest girl.';
- const rw=REWARD[B.id];if(rw){gear[rw[0]]=rw[1];saveGear();applyGear();$('doneP').textContent+=` 🎁 New for Woody: ${gearName(rw[0],rw[1])} — she's wearing it now!`}
  $('doneP').textContent=P($('doneP').textContent);$('doneT').textContent=P($('doneT').textContent);
  $('doneS').innerHTML=[['🐾',`${scentTotal}/${scentTotal}`,'scents'],['📏',fmtDist(player.dist),'walked'],['🛍️',stats.bags,'bags tossed'],['🐶',stats.friends,'friends'],['🎾',stats.fetches,'fetches'],['✨',stats.tricks,'tricks']].map(([e,v,l])=>`<div><b>${e} ${v}</b><span>${l}</span></div>`).join('');
  $('doneN').style.display=nx?'':'none';if(nx)$('doneN').textContent=`On to ${nx.name} →`;$('done').classList.add('on');woofSound(3,1.15);for(let k=0;k<8;k++)setTimeout(spawnHeart,k*150);renderCards()}
@@ -1572,7 +1578,7 @@ const GEAR={collar:[0xb3261f,0x2a6ad0,0x3a9a5a,0xe06a9a,0x7a4ac0,0x1e1e1e,0xe8a0
 const REWARD={autumn:['neck','plaid'],alpine:['body','harness'],beach:['head','shades'],blossom:['head','flowers'],snow:['neck','scarf'],bushwick:['neck','bk']};
 let gear={collar:0xb3261f,neck:'none',head:'none',body:'none'};try{const g=JSON.parse(localStorage.getItem('woodyGear')||'null');if(g)gear={...gear,...g}}catch(e){}
 const saveGear=()=>{try{localStorage.setItem('woodyGear',JSON.stringify(gear))}catch(e){}};
-const gearOK=(slot,id)=>{const it=(GEAR[slot]||[]).find(x=>x[0]===id);return!it||!it[2]||!!PROG.done[it[2]]};
+const gearOK=()=>true;
 const gearName=(slot,id)=>((GEAR[slot]||[]).find(x=>x[0]===id)||[,''])[1];
 const BANDANA_TEX={
  plaid:cTex(256,256,(g,W,H)=>{g.fillStyle='#b8262a';g.fillRect(0,0,W,H);for(let i=0;i<W;i+=32){g.fillStyle='rgba(20,10,10,.45)';g.fillRect(i,0,12,H);g.fillRect(0,i,W,12);g.fillStyle='rgba(240,200,80,.6)';g.fillRect(i+20,0,2,H);g.fillRect(0,i+20,W,2)}}),
@@ -1830,7 +1836,7 @@ function loop(){
 const WL={hat:'Hat',hatColor:'Hat colour',top:'Top',topColor:'Top colour',bottom:'Bottoms',shoes:'Shoes'};
 let wardTab='you';
 function renderWoodyWard(){const got=Object.keys(REWARD).filter(k=>PROG.done[k]).length;
- $('wrows').innerHTML=`<p class="wnote">🎁 ${got}/6 rewards unlocked — finish a place's scent hunt to earn new gear for Woody.</p>`+[['collar','Collar colour'],['neck','Neck'],['head','Head'],['body','Body']].map(([k,l])=>{
+ $('wrows').innerHTML=`<p class="wnote">Mix and match — everything's unlocked.</p>`+[['collar','Collar colour'],['neck','Neck'],['head','Head'],['body','Body']].map(([k,l])=>{
   const items=k==='collar'?GEAR.collar.map(c=>`<button class="sw${gear.collar===c?' on':''}" data-g="collar" data-v="${c}" style="background:#${c.toString(16).padStart(6,'0')}" aria-label="collar colour"></button>`).join('')
   :GEAR[k].map(([v,n,m])=>gearOK(k,v)?`<button class="chip${gear[k]===v?' on':''}" data-g="${k}" data-v="${v}">${n}</button>`:`<button class="chip lock" disabled>🔒 ${n} <small>· finish ${BIOMES.find(b=>b.id===m).name}</small></button>`).join('');
   return`<h3>${l}</h3><div class="row">${items}</div>`}).join('');$('wrows').innerHTML=P($('wrows').innerHTML)}
@@ -1847,7 +1853,7 @@ $('ward').addEventListener('click',e=>{if(e.target.id==='ward'){$('ward').classL
 
 /* character setup + live preview */
 const SKINS=[0xf1c9a8,0xe2b08a,0xc9936f,0xa8704c,0x80502f,0x5a3622],HAIRS=[0x1a1410,0x3b281b,0x6a4428,0x8a3a1c,0xc89a5a,0x9a9894];
-const STYLES=[['short','Short'],['long','Long'],['pony','Ponytail'],['bun','Bun']],DOGS=[['woody','Golden retriever'],['chocolate','Chocolate lab'],['husky','Husky']];
+const STYLES=[['short','Short'],['long','Long'],['pony','Ponytail'],['bun','Bun']],DOGS=[['woody','Golden retriever'],['yellowlab','Yellow lab'],['blacklab','Black lab'],['chocolate','Chocolate lab'],['husky','Husky'],['shepherd','German shepherd'],['collie','Border collie'],['bernese','Bernese mountain dog'],['corgi','Corgi'],['beagle','Beagle'],['dalmatian','Dalmatian'],['westie','Westie'],['shiba','Shiba Inu']];
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STUDIO={on:false};
 const studioGround=new THREE.Mesh(new THREE.CircleGeometry(3.4,56).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xe6d2b4,roughness:.95}));studioGround.receiveShadow=true;studioGround.visible=false;scene.add(studioGround);
@@ -1866,7 +1872,7 @@ function updateStudio(dt,t){U.time.value=t;animPerson(personM,SP,dt,t);personM.r
  player.pos.copy(SP.pos);dog.pos.copy(SD.pos);
  const tg=tmp.set(SO.x-.1,.72,SO.z+.08),cp=Math.cos(cam.pitch);camera.position.set(tg.x+Math.sin(cam.yaw)*cp*cam.dist,tg.y+Math.sin(cam.pitch)*cam.dist,tg.z+Math.cos(cam.yaw)*cp*cam.dist);camera.lookAt(tg);
  const sd=skyMat.uniforms.sunDir.value;sun.position.set(SO.x+sd.x*150,sd.y*150,SO.z+sd.z*150);sun.target.position.copy(SO);if(grass)grass.userData.uni.uP.value.set(SO.x,SO.z);
- if(world){updateNPCs(dt,t);updateFauna(dt,t);updateCity(dt,t);updateParticles(dt,t);for(const l of lanternLights)l.visible=false}
+ if(world){updateNPCs(dt,t);for(const n of npcs){const q=n.D?n.D.pos:n.st.pos;if(Math.hypot(n.st.pos.x-SO.x,n.st.pos.z-SO.z)<7||Math.hypot(q.x-SO.x,q.z-SO.z)<7)setVisible(n,false)}updateFauna(dt,t);updateCity(dt,t);updateParticles(dt,t);for(const l of lanternLights)l.visible=false}
  if(dog.leashed)updateLeash()}
 function renderSetup(){const w=LOOK.walker,d=LOOK.dog;const ch=(k,v,l,on)=>`<button class="chip${on?' on':''}" data-sk="${k}" data-v="${v}">${l}</button>`,sw=(k,c,on)=>`<button class="sw${on?' on':''}" data-sk="${k}" data-v="${c}" style="background:#${c.toString(16).padStart(6,'0')}" aria-label="colour"></button>`;
  $('srows').innerHTML=`<h2>You</h2><h3>Body</h3><div class="row">${ch('f',0,'Man',!w.f)}${ch('f',1,'Woman',!!w.f)}</div>
@@ -1907,7 +1913,7 @@ function showHelp(){const i=BIOMES.indexOf(B),nx=BIOMES[i+1],rw=REWARD[B.id],lef
   ${G('💩','Pick up after Woody','When she goes, tap Pick up, then follow the arrow to a 🗑️ trash can.')}
   ${G('🐕','Make friends','Say hi to neighbours and their dogs, play fetch, chase squirrels, try tricks.')}
   <h3>Controls</h3><div class="ctl">${ctl.join('')}</div>
-  ${left&&(nx||rw)?`<div class="rw">🎁 <b>Find them all to unlock:</b> ${[nx?nx.name:'',rw?`${gearName(rw[0],rw[1])} for Woody`:''].filter(Boolean).join(' + ')}</div>`:''}`;
+  ${left&&nx&&!PROG.free&&i+1>=PROG.unlocked?`<div class="rw">🎁 <b>Find them all to unlock:</b> ${nx.name}</div>`:''}`;
  $('hbody').innerHTML=P($('hbody').innerHTML);$('hno').checked=helpOff;$('help').classList.add('on')}
 $('hgo').addEventListener('click',()=>{audio();$('help').classList.remove('on')});
 $('help').addEventListener('click',e=>{if(e.target.id==='help')$('help').classList.remove('on')});
