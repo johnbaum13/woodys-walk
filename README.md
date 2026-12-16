@@ -9,7 +9,7 @@ A 3D dog walking game that runs right in the browser — no install, no build st
 ## What you do
 - **Pick your walker, outfit and pup** — 13 breeds, from golden retrievers and labs to huskies, corgis, Bernese mountain dogs and Shiba Inus.
 - **Follow your dog's nose** to find 8 hidden scents in each place. Find them all to unlock the next walk.
-- **Dress up your dog** — bandanas, sunglasses, a scarf, a hiking harness, a flower crown and collar colours.
+- **Dress up your dog: bandanas, scarf, pearls, bow tie, sunglasses, flower crown, Santa hat, reindeer antlers, party hat, big bow, harness, holiday sweater and superhero cape — pick them on the setup screen or anytime with 👕.
 - **Pick up after your dog** 💩 → 🛍️ → 🗑️
 - **Meet the neighbours** and their dogs, chase squirrels and pigeons, play fetch, teach tricks, and take photos.
 
